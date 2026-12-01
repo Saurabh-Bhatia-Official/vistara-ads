@@ -1,0 +1,145 @@
+name: Vistara Ads CD (Vercel, Render & Releases)
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_CHANNEL: stable
+  API_BASE_URL: ${{ vars.BACKEND_API_URL || 'https://vistara-ads-backend.onrender.com/api/v1' }}
+
+jobs:
+  verify:
+    name: Pre-Deploy Verification Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Backend Maven Test
+        working-directory: backend
+        run: mvn test -B
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+
+      - name: Frontend Analyze & Test
+        working-directory: frontend
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  deploy-render:
+    name: Deploy Spring Boot Backend to Render
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK_URL secret is not set. Render Blueprint auto-deploy or manual Render Deploy Hook configuration is required."
+            exit 0
+          fi
+          curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
+          echo "Triggered Render deployment."
+
+      - name: Check Backend Health (if configured)
+        env:
+          BACKEND_HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL }}
+        run: |
+          if [ -n "$BACKEND_HEALTH_URL" ]; then
+            curl -fsSL --retry 5 --retry-delay 10 "$BACKEND_HEALTH_URL" || true
+          fi
+
+  deploy-vercel:
+    name: Deploy Flutter Web to Vercel
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+
+      - name: Build Flutter Web for Production
+        working-directory: frontend
+        run: |
+          flutter pub get
+          flutter build web --release --dart-define=API_BASE_URL="${{ env.API_BASE_URL }}"
+          cat > build/web/vercel.json << 'EOF'
+          {
+            "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+            "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "X-Frame-Options", "value": "SAMEORIGIN" }] }]
+          }
+          EOF
+
+      - name: Set up Node.js & Vercel CLI
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Deploy Built Web Bundle to Vercel
+        working-directory: frontend/build/web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::VERCEL_TOKEN, VERCEL_ORG_ID, or VERCEL_PROJECT_ID secret is missing. Add them in GitHub Repository Secrets to enable automated Vercel deploys."
+            exit 0
+          fi
+          npm install -g vercel
+          vercel deploy --prod --yes
+
+  release-management:
+    name: Version Tag & GitHub Release
+    needs: [verify, deploy-render, deploy-vercel]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read Version & Create Tag/Release if New
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          TAG="v${VERSION}"
+          echo "Current VERSION: $VERSION ($TAG)"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists; skipping release creation."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
+          gh release create "$TAG" --title "Vistara Ads $TAG" --notes-file CHANGELOG.md
