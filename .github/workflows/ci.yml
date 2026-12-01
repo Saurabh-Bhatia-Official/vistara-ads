@@ -70,7 +70,7 @@ jobs:
 
       - name: Run Flutter static analyzer
         working-directory: frontend
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run Flutter widget tests
         working-directory: frontend

@@ -99,7 +99,7 @@ The Flutter Web application is configured for **Vercel** via `frontend/vercel.js
 | **Vercel Project Name** | `vistara-ads` |
 | **Vercel Project ID (`VERCEL_PROJECT_ID`)** | `prj_1ZaqmqaqxBA6AMDFzCIvKnL9NmM6` |
 | **Vercel Team / Org ID (`VERCEL_ORG_ID`)** | `team_EeQkm4ndW2sn1m8yn8lkcVjo` (`saurabh-bhatias-projects-ee3334ed`) |
-| **Frontend Production URL** | `<UPDATED_AFTER_VERCEL_DEPLOY>` |
+| **Frontend Production URL** | `https://vistara-ads.vercel.app` |
 | **Backend API Base URL** | `https://vistara-ads-backend.onrender.com/api/v1` (or your Render URL) |
 | **Custom Domain (Optional)** | `<ADD_CUSTOM_DOMAIN>` |
 
