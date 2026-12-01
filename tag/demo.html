@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechPulse Daily - Vistara Ads Multi-Format Integration Test Bed</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0 0 70px 0;
+            /* Space for bottom sticky anchor banner */
+            line-height: 1.6;
+        }
+
+        /* Top diagnostics bar */
+        .status-bar {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 10px 24px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #1e293b;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        .pulse-dot.offline {
+            background: var(--danger);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .hud-stats {
+            display: flex;
+            gap: 14px;
+            font-size: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .hud-stat-pill {
+            background: #1e293b;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+        }
+
+        .hud-stat-pill b {
+            color: #38bdf8;
+        }
+
+        .hud-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #cbd5e1;
+            border: 1px solid #475569;
+        }
+
+        .btn-outline:hover {
+            background: #1e293b;
+            color: white;
+            border-color: #64748b;
+        }
+
+        .btn-interstitial {
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+        }
+
+        .btn-interstitial:hover {
+            background: linear-gradient(135deg, #6d28d9, #4338ca);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 20px auto;
+            background: white;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        header {
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+        }
+
+        .site-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .format-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0 24px 0;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-size: 12px;
+        }
+
+        .format-pill {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+
+        .format-pill:hover,
+        .format-pill.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .top-ad-banner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .content {
+            display: flex;
+            gap: 32px;
+        }
+
+        .main-article {
+            flex: 2;
+            min-width: 0;
+        }
+
+        .sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 320px;
+        }
+
+        .ad-container-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            padding: 6px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .ad-container-box.full-width {
+            display: block;
+            width: 100%;
+        }
+
+        .integration-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #2563eb;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .badge-native {
+            color: #059669;
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .badge-video {
+            color: #d97706;
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+
+        .badge-interstitial {
+            color: #7c3aed;
+            background: #f5f3ff;
+            border-color: #ddd6fe;
+        }
+
+        .badge-sticky {
+            color: #0284c7;
+            background: #f0f9ff;
+            border-color: #bae6fd;
+        }
+
+        .role-notice-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 28px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .role-notice-box {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .role-notice-box.advertiser {
+            border-left-color: #10b981;
+        }
+
+        .role-notice-box h4 {
+            margin: 0 0 6px 0;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .role-notice-box p {
+            margin: 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .code-sample-card {
+            background: #0f172a;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .code-sample-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            padding: 10px 16px;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 600;
+            border-bottom: 1px solid #334155;
+        }
+
+        .code-box {
+            margin: 0;
+            padding: 14px 16px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            color: #38bdf8;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .btn-copy {
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-copy:hover {
+            background: var(--primary);
+        }
+
+        .btn-copy.copied {
+            background: var(--success);
+        }
+
+        /* Fallback demo creative styling */
+        .fallback-ad-preview {
+            box-sizing: border-box;
+            border: 2px dashed #93c5fd;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 12px;
+            color: #1e40af;
+        }
+
+        /* Sticky bottom anchor banner */
+        .sticky-bottom-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid #334155;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .sticky-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sticky-close-btn {
+            background: #334155;
+            color: #cbd5e1;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .sticky-close-btn:hover {
+            background: #475569;
+            color: white;
+        }
+
+        /* Fullscreen Interstitial Overlay */
+        #interstitial-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(6px);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #interstitial-overlay.active {
+            display: flex;
+        }
+
+        .interstitial-card {
+            background: #0f172a;
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 640px;
+            max-width: 90vw;
+            height: 480px;
+            max-height: 85vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            animation: zoomIn 0.25s ease-out;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .interstitial-close-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            padding: 8px 16px;
+            border-bottom: 1px solid #334155;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-interstitial-close {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Toast notification */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #0f172a;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px 20px;
+            position: fixed;
+            z-index: 10001;
+            bottom: 80px;
+            right: 30px;
+            font-size: 13px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            border-left: 4px solid var(--success);
+            transition: opacity 0.3s;
+            opacity: 0;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 800px) {
+            .content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .role-notice-card {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Status Diagnostics HUD -->
+    <div class="status-bar">
+        <div class="status-indicator">
+            <span class="pulse-dot" id="status-dot"></span>
+            <span id="status-text">Checking Vistara Engine (http://localhost:8088)...</span>
+        </div>
+        <div class="hud-stats">
+            <div class="hud-stat-pill">Requests: <b id="hud-requests">0</b></div>
+            <div class="hud-stat-pill">Impressions: <b id="hud-impressions">0</b></div>
+            <div class="hud-stat-pill">Clicks: <b id="hud-clicks">0</b></div>
+            <div class="hud-stat-pill">Rotations: <b id="hud-rotations" style="color: #4ade80;">0</b></div>
+            <div class="hud-stat-pill">Formats: <b>8 Live Types</b></div>
+        </div>
+        <div class="hud-actions">
+            <div style="display:flex;align-items:center;background:#1e293b;border:1px solid #334155;border-radius:6px;padding:2px 8px;gap:6px;font-size:11px;">
+                <span style="color:#94a3b8;font-weight:600;">⏱️ Duration:</span>
+                <select id="auto-rotate-select" onchange="changeAutoRotateDuration(this.value)" style="background:#0f172a;color:#38bdf8;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:11px;font-weight:bold;cursor:pointer;">
+                    <option value="0">Off (Static)</option>
+                    <option value="5">5s (Fast Demo)</option>
+                    <option value="10" selected>10s (Recommended)</option>
+                    <option value="15">15s</option>
+                    <option value="30">30s</option>
+                </select>
+            </div>
+            <button class="btn btn-outline" onclick="forceRefreshAllAds()">🔄 Reload All Ads</button>
+            <button class="btn btn-interstitial" onclick="triggerInterstitial()">⚡ Test Interstitial Pop-up</button>
+            <button class="btn" onclick="simulateTestClick()">⚡ Simulate Click</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="site-meta">
+                <div>
+                    <h1 style="margin: 0 0 6px 0; font-size: 28px; color: #0f172a;">TechPulse Daily</h1>
+                    <p style="margin: 0; color: #64748b; font-size: 14px;">Independent technology news, tutorials and
+                        reviews • Multi-Format Ad Test Bed</p>
+                </div>
+                <div style="text-align: right;">
+                    <span
+                        style="background: #10b981; color: white; padding: 6px 14px; border-radius: 9999px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;">
+                        ALL FORMATS TEST BED
+                    </span>
+                </div>
+            </div>
+
+            <!-- Publisher API Token Banner -->
+            <div
+                style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 16px; margin: 12px 0 20px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span
+                        style="background: #2563eb; color: white; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: bold;">🔑
+                        Publisher API Token</span>
+                    <code id="pub-api-token"
+                        style="background: white; border: 1px solid #93c5fd; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-family: monospace; color: #1e40af; font-weight: 600;">vst_pub_demo_9a4f210d7e6c43b8a1f50e82</code>
+                    <span style="font-size: 12px; color: #64748b;">(Unique token authenticating TechMedia Publisher ad
+                        slots)</span>
+                </div>
+                <button class="btn btn-outline" style="padding: 4px 12px; font-size: 12px;"
+                    onclick="copySnippetText('vst_pub_demo_9a4f210d7e6c43b8a1f50e82', this)">📋 Copy Token</button>
+            </div>
+
+            <!-- Ad format quick anchors -->
+            <div class="format-pills">
+                <span style="font-weight: bold; color: #0f172a; padding: 4px 6px;">Ad Formats:</span>
+                <a href="#slot-1" class="format-pill active">1. Leaderboard 728x90</a>
+                <a href="#slot-2" class="format-pill">2. Medium Rect 300x250 (Iframe)</a>
+                <a href="#slot-3" class="format-pill">3. Native In-Feed Story</a>
+                <a href="#slot-4" class="format-pill">4. Video Out-Stream Player</a>
+                <a href="#slot-5" class="format-pill">5. Skyscraper 300x600</a>
+                <a href="#slot-6" class="format-pill">6. Sidebar Box 300x250</a>
+                <a href="#slot-7" class="format-pill" onclick="triggerInterstitial(); return false;">7. Interstitial
+                    Modal</a>
+                <a href="#slot-8" class="format-pill">8. Sticky Anchor 320x50</a>
+            </div>
+        </header>
+
+        <!-- Slot 1: Top Leaderboard Banner (728x90) -->
+        <div class="top-ad-banner" id="slot-1">
+            <span class="integration-badge">
+                <span>📢</span> Format 1: Leaderboard Banner (728x90 • JS Tag: plc_demo_728x90 • 🔄 Auto-Rotating)
+            </span>
+            <div class="ad-container-box" style="padding: 4px;">
+                <div class="vistara-ad" data-vistara-placement="plc_demo_728x90"
+                    data-vistara-token="vst_pub_demo_9a4f210d7e6c43b8a1f50e82"
+                    data-vistara-duration="10"
+                    data-vistara-demo="true"
+                    style="width: 728px; height: 90px;">
+                    <!-- Fallback preview rendered if server is offline -->
+                    <div class="fallback-ad-preview"
+                        style="width: 728px; height: 90px; flex-direction: row; justify-content: space-between; padding: 0 20px;">
+                        <div style="display: flex; align-items: center; gap: 14px;">
+                            <div
+                                style="width: 60px; height: 60px; background: #2563eb; color: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px;">
+                                AD</div>
+                            <div style="text-align: left;">
+                                <div style="font-weight: bold; font-size: 15px; color: #0f172a;">Apex Performance
+                                    Sneakers - 50% Off</div>
+                                <div style="font-size: 12px; color: #64748b;">Leaderboard Placement: plc_demo_728x90 •
+                                    Floor ₹10.00 CPM • 10s Auto-Rotate</div>
+                            </div>
+                        </div>
+                        <span
+                            style="background: #2563eb; color: white; font-size: 12px; font-weight: bold; padding: 6px 14px; border-radius: 6px;">Visit
+                            Site</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <article class="main-article">
+                <h2 style="margin-top: 0; font-size: 22px; color: #0f172a;">Next-Generation Independent Advertising
+                    Architecture</h2>
+                <p>Digital media publishers and content creators require transparent, high-yield ad technology that
+                    operates with sub-50ms auction latency while preserving reader privacy and layout performance.</p>
+
+                <p>The Vistara Ads Exchange delivers seamless multi-format advertising including standard display
+                    banners, non-intrusive native recommendations, out-stream video players, and high-impact
+                    interstitials.</p>
+
+                <!-- Slot 2: Mid-Article Direct IFRAME Embed (300x250) -->
+                <div style="margin: 28px 0;" id="slot-2">
+                    <span class="integration-badge">
+                        <span>🖼️</span> Format 2: Direct Sandboxed &lt;iframe&gt; Embed (300x250 • Zero JS:
+                        plc_demo_300x250 • 🔄 Auto-Rotating)
+                    </span>
+                    <div class="ad-container-box" id="slot2-container" style="display: block; width: 312px;">
+                        <iframe id="slot2-frame"
+                            src="http://localhost:8088/serve/v1/ad/frame?placementId=plc_demo_300x250&amp;publisherToken=vst_pub_demo_9a4f210d7e6c43b8a1f50e82&amp;duration=10"
+                            width="300" height="250" frameborder="0" scrolling="no"
+                            style="border:none;overflow:hidden;width:300px;height:250px;display:block;background:#fff;"
+                            onload="onIframeLoaded(this)" onerror="onIframeError(this)">
+                        </iframe>
+                        <div id="slot2-fallback" class="fallback-ad-preview"
+                            style="width: 300px; height: 250px; display: none; padding: 0; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 6px;">
+                            <a href="https://example.com/apex-sneakers" target="_blank" rel="noopener"
+                                style="text-decoration: none; color: inherit; display: flex; flex-direction: column; width: 100%; height: 100%;">
+                                <div
+                                    style="width: 100%; height: 60%; background: linear-gradient(135deg, #1e40af, #2563eb); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; letter-spacing: 0.5px;">
+                                    Apex Ultra Sport
+                                </div>
+                                <div
+                                    style="padding: 10px 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff;">
+                                    <div>
+                                        <div style="font-size: 13px; font-weight: bold; color: #0f172a;">Apex Ultra
+                                            Sneakers Box (300x250)</div>
+                                        <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Direct
+                                            &lt;iframe&gt; Zero-JS Embed • Floor ₹10 • 10s Auto-Rotate</div>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span style="font-size: 9px; color: #94a3b8;">Ads by Vistara</span>
+                                        <span
+                                            style="background: #2563eb; color: white; font-size: 10px; font-weight: bold; padding: 4px 10px; border-radius: 4px;">Learn
+                                            More →</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <p>Standardized revenue-sharing models guarantee publishers receive their configured contract payout
+                    directly through automated double-entry ledger settlement, while company administrators maintain
+                    platform fees and advertisers enjoy verified audience attribution.</p>
+                <!-- Vistara Ads Direct Iframe - Article Sidebar Rectangle (300x250) (300x250) -->
+                <iframe
+                    src="http://localhost:8088/serve/v1/ad/frame?placementId=plc_demo_300x250&publisherToken=vst_pub_demo_9a4f210d7e6c43b8a1f50e82&duration=10"
+                    width="300" height="250" frameborder="0" scrolling="no"
+                    style="border:none;overflow:hidden;width:300px;height:250px;"></iframe>
+
+                <!-- Slot 3: Editorial In-Feed Native Ad (Native Recommendation) -->
+                <div style="margin: 32px 0;" id="slot-3">
+                    <span class="integration-badge badge-native">
+                        <span>📰</span> Format 3: Editorial In-Feed Native Recommendation (NATIVE • plc_demo_native)
+                    </span>
+                    <div class="ad-container-box full-width" style="padding: 4px;">
+                        <div class="vistara-ad" data-vistara-placement="plc_demo_native" data-vistara-demo="true"
+                            style="width: 100%; min-height: 130px;">
+                            <!-- Fallback preview -->
+                            <div class="fallback-ad-preview"
+                                style="width: 100%; min-height: 130px; flex-direction: row; justify-content: flex-start; text-align: left; gap: 16px; padding: 14px;">
+                                <div
+                                    style="width: 120px; height: 95px; background: #2563eb; color: white; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; flex-shrink: 0;">
+                                    SPONSORED</div>
+                                <div style="flex: 1;">
+                                    <div
+                                        style="font-size: 11px; font-weight: bold; color: #059669; text-transform: uppercase;">
+                                        Promoted • Sponsored Article</div>
+                                    <div style="font-size: 15px; font-weight: bold; color: #0f172a; margin: 4px 0;">How
+                                        Pro Marathoners Shave 5 Minutes Off Their Race Times</div>
+                                    <div style="font-size: 12px; color: #64748b;">Biomechanics researchers explain how
+                                        advanced carbon-fiber midsole technology revolutionizes distance training.</div>
+                                </div>
+                                <span
+                                    style="background: #0f172a; color: white; font-size: 11px; font-weight: bold; padding: 6px 12px; border-radius: 6px; flex-shrink: 0;">Read
+                                    Story</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p>Rich media advertising formats such as out-stream video allow publishers to monetize high-dwell
+                    articles without disrupting user engagement.</p>
+
+                <!-- Slot 4: Out-Stream HTML5 Video Ad -->
+                <div style="margin: 32px 0;" id="slot-4">
+                    <span class="integration-badge badge-video">
+                        <span>🎬</span> Format 4: In-Article Out-Stream Video Ad (VIDEO 480x270 • plc_demo_video)
+                    </span>
+                    <div class="ad-container-box" style="display: block; width: 492px; max-width: 100%;">
+                        <div class="vistara-ad" data-vistara-placement="plc_demo_video" data-vistara-demo="true"
+                            style="width: 480px; height: 270px; max-width: 100%;">
+                            <!-- Fallback preview -->
+                            <div class="fallback-ad-preview"
+                                style="width: 480px; height: 270px; background: #0f172a; color: white; position: relative;">
+                                <div
+                                    style="width: 54px; height: 54px; border-radius: 50%; background: #2563eb; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(37,99,235,0.4);">
+                                    <span style="font-size: 20px; margin-left: 3px;">▶</span>
+                                </div>
+                                <div style="font-size: 14px; font-weight: bold;">Apex Velocity 2026 Commercial</div>
+                                <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">HTML5 Out-Stream Video
+                                    Placement (plc_demo_video)</div>
+                                <span
+                                    style="margin-top: 12px; background: #2563eb; color: white; font-size: 11px; font-weight: bold; padding: 4px 14px; border-radius: 4px;">Watch
+                                    Video</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role clarification notice -->
+                <div class="role-notice-card">
+                    <div class="role-notice-box">
+                        <h4>📢 For Publishers (Monetization)</h4>
+                        <p>Publishers copy these code samples and paste them into their site templates or ad slots to
+                            earn impressions and click revenue.</p>
+                    </div>
+                    <div class="role-notice-box advertiser">
+                        <h4>💼 For Advertisers (Code-Free)</h4>
+                        <p>Advertisers do <b>not</b> embed code! Advertisers upload creatives in the Advertiser Portal,
+                            set daily budgets, and track live conversions.</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 28px; font-size: 18px; color: #0f172a;">Publisher Integration Code Samples</h3>
+                <p style="color: #64748b; font-size: 13px;">Copy the appropriate tag format for your website CMS or
+                    application framework:</p>
+
+                <!-- Sample 1: JS Tag -->
+                <div class="code-sample-card">
+                    <div class="code-sample-header">
+                        <span>Option 1: Standard Asynchronous JavaScript Tag (with Auto-Rotation)</span>
+                        <button class="btn-copy" onclick="copySnippet('snippet-1', this)">Copy Tag</button>
+                    </div>
+                    <pre class="code-box" id="snippet-1">&lt;!-- Vistara Ads - Async Tag with Auto-Rotation (10s interval) --&gt;
+&lt;div class="vistara-ad"
+     data-vistara-placement="plc_demo_728x90"
+     data-vistara-token="vst_pub_demo_9a4f210d7e6c43b8a1f50e82"
+     data-vistara-duration="10"
+     style="width: 728px; height: 90px;"&gt;&lt;/div&gt;
+&lt;script async src="http://localhost:8088/tag/vistara.js"&gt;&lt;/script&gt;</pre>
+                </div>
+
+                <!-- Sample 2: Direct Iframe -->
+                <div class="code-sample-card">
+                    <div class="code-sample-header">
+                        <span>Option 2: Direct Sandboxed &lt;iframe&gt; Tag (Zero-JS with Auto-Rotation)</span>
+                        <button class="btn-copy" onclick="copySnippet('snippet-2', this)">Copy Tag</button>
+                    </div>
+                    <pre class="code-box" id="snippet-2">&lt;!-- Vistara Ads - Direct Sandboxed IFRAME (300x250) with Auto-Rotation (10s) --&gt;
+&lt;iframe src="http://localhost:8088/serve/v1/ad/frame?placementId=plc_demo_300x250&amp;publisherToken=vst_pub_demo_9a4f210d7e6c43b8a1f50e82&amp;duration=10"
+        width="300" height="250" frameborder="0" scrolling="no"
+        style="border:none;overflow:hidden;width:300px;height:250px;"&gt;&lt;/iframe&gt;</pre>
+                </div>
+
+                <!-- Sample 3: Native Ad Tag -->
+                <div class="code-sample-card">
+                    <div class="code-sample-header">
+                        <span>Option 3: Editorial In-Feed Native Ad Tag</span>
+                        <button class="btn-copy" onclick="copySnippet('snippet-3', this)">Copy Tag</button>
+                    </div>
+                    <pre class="code-box" id="snippet-3">&lt;!-- Vistara Ads - In-Feed Native Ad (Full Width Responsive) --&gt;
+&lt;div class="vistara-ad"
+     data-vistara-placement="plc_demo_native"
+     data-vistara-token="vst_pub_demo_9a4f210d7e6c43b8a1f50e82"
+     style="width: 100%; min-height: 130px;"&gt;&lt;/div&gt;</pre>
+                </div>
+
+                <!-- Sample 4: Out-Stream Video Tag -->
+                <div class="code-sample-card">
+                    <div class="code-sample-header">
+                        <span>Option 4: Out-Stream Video Ad Tag (16:9 480x270)</span>
+                        <button class="btn-copy" onclick="copySnippet('snippet-4', this)">Copy Tag</button>
+                    </div>
+                    <pre class="code-box"
+                        id="snippet-4">&lt;!-- Vistara Ads - Out-Stream HTML5 Video Ad --&gt;
+&lt;div class="vistara-ad" data-vistara-placement="plc_demo_video" style="width: 480px; height: 270px;"&gt;&lt;/div&gt;</pre>
+                </div>
+
+                <!-- Sample 5: Interstitial Trigger Script -->
+                <div class="code-sample-card">
+                    <div class="code-sample-header">
+                        <span>Option 5: Interstitial Modal Pop-up Trigger (JavaScript API)</span>
+                        <button class="btn-copy" onclick="copySnippet('snippet-5', this)">Copy Script</button>
+                    </div>
+                    <pre class="code-box" id="snippet-5">&lt;!-- Trigger Full-Screen Interstitial Pop-up on page transition or user action --&gt;
+&lt;script&gt;
+  window.VistaraAds && window.VistaraAds.showInterstitial('plc_demo_interstitial');
+&lt;/script&gt;</pre>
+                </div>
+
+                <!-- Sample 6: Conversion Goal Attribution Iframe -->
+                <div class="code-sample-card">
+                    <div class="code-sample-header">
+                        <span>Option 6: Conversion Goal Attribution Iframe (1x1 Sandboxed • Zero JS)</span>
+                        <button class="btn-copy" onclick="copySnippet('snippet-conv', this)">Copy Tag</button>
+                    </div>
+                    <pre class="code-box" id="snippet-conv">&lt;!-- Vistara Ads Conversion Goal Tracking Iframe (Order Confirmation / Thank-You Page) --&gt;
+&lt;iframe src="http://localhost:8088/t/conv?campaignId=cmp_demo_001&amp;action=PURCHASE" width="1" height="1" frameborder="0" scrolling="no" style="display:none;border:none;width:1px;height:1px;"&gt;&lt;/iframe&gt;</pre>
+                    <div style="margin-top: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <button class="btn-copy" style="background: #10b981;" onclick="testFireConversion('cmp_demo_001', 'PURCHASE')">⚡ Test Fire Purchase Conversion</button>
+                        <span id="conv-status" style="font-size: 12px; color: #64748b;">Ready to fire conversion attribution event</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Sidebar Slots -->
+            <aside class="sidebar">
+                <!-- Slot 5: Skyscraper / Half-Page Tower (300x600) -->
+                <div id="slot-5" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                    <span class="integration-badge">
+                        <span>🗼</span> Format 5: Skyscraper Half-Page (300x600 • plc_demo_300x600 • 🔄 Auto-Rotating)
+                    </span>
+                    <div class="ad-container-box">
+                        <div class="vistara-ad" data-vistara-placement="plc_demo_300x600"
+                            data-vistara-token="vst_pub_demo_9a4f210d7e6c43b8a1f50e82"
+                            data-vistara-duration="10"
+                            data-vistara-demo="true"
+                            style="width: 300px; height: 600px;">
+                            <!-- Fallback preview -->
+                            <div class="fallback-ad-preview"
+                                style="width: 300px; height: 600px; justify-content: space-between; padding: 20px;">
+                                <div
+                                    style="width: 100%; height: 280px; background: linear-gradient(135deg, #1e3a8a, #2563eb); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 20px;">
+                                    Apex Velocity
+                                </div>
+                                <div>
+                                    <div
+                                        style="font-size: 16px; font-weight: bold; color: #0f172a; margin-bottom: 8px;">
+                                        Apex High-Top Runners 2026</div>
+                                    <div style="font-size: 13px; color: #64748b; line-height: 1.4;">Next-generation
+                                        athletic footwear. Breathable knit upper with responsive carbon sole plate.
+                                    </div>
+                                </div>
+                                <div style="width: 100%;">
+                                    <div
+                                        style="background: #2563eb; color: white; text-align: center; font-size: 13px; font-weight: bold; padding: 10px; border-radius: 6px; margin-bottom: 6px;">
+                                        Shop Collection</div>
+                                    <div style="font-size: 10px; color: #94a3b8; text-align: center;">Ads by Vistara
+                                        Exchange • 10s Auto-Rotate</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slot 6: Sidebar Secondary Medium Rectangle (300x250) -->
+                <div id="slot-6"
+                    style="width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 16px;">
+                    <span class="integration-badge">
+                        <span>📌</span> Format 6: Sidebar Medium Rectangle (300x250 • plc_demo_300x250 • 🔄 Auto-Rotating)
+                    </span>
+                    <div class="ad-container-box">
+                        <div class="vistara-ad" data-vistara-placement="plc_demo_300x250"
+                            data-vistara-token="vst_pub_demo_9a4f210d7e6c43b8a1f50e82"
+                            data-vistara-duration="10"
+                            data-vistara-demo="true"
+                            style="width: 300px; height: 250px;">
+                            <!-- Fallback preview -->
+                            <div class="fallback-ad-preview" style="width: 300px; height: 250px;">
+                                <div
+                                    style="width: 100%; height: 130px; background: linear-gradient(135deg, #2563eb, #3b82f6); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px; margin-bottom: 8px;">
+                                    Apex Performance
+                                </div>
+                                <div style="font-size: 13px; font-weight: bold; color: #0f172a;">Apex Sneakers - 50% Off
+                                </div>
+                                <div style="font-size: 11px; color: #64748b; margin: 4px 0 8px 0;">Async Tag •
+                                    plc_demo_300x250 • 10s Auto-Rotate</div>
+                                <span
+                                    style="background: #2563eb; color: white; font-size: 11px; font-weight: bold; padding: 4px 12px; border-radius: 4px;">Visit
+                                    Store</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Test API Card in Sidebar -->
+                <div
+                    style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; width: 100%; margin-top: 16px;">
+                    <div style="font-weight: 700; font-size: 13px; margin-bottom: 8px; color: #0f172a;">🧪 Multi-Format
+                        API Probe</div>
+                    <select id="probe-placement"
+                        style="width: 100%; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 12px; margin-bottom: 8px;">
+                        <option value="plc_demo_728x90">Leaderboard Banner (728x90)</option>
+                        <option value="plc_demo_300x250">Medium Rectangle (300x250)</option>
+                        <option value="plc_demo_300x600">Skyscraper Half-Page (300x600)</option>
+                        <option value="plc_demo_320x50">Mobile Sticky Footer (320x50)</option>
+                        <option value="plc_demo_native">Editorial In-Feed Native</option>
+                        <option value="plc_demo_video">In-Article Video (480x270)</option>
+                        <option value="plc_demo_interstitial">Interstitial Pop-up Modal</option>
+                    </select>
+                    <button class="btn" style="width: 100%; justify-content: center;" onclick="runApiProbe()">Send
+                        Auction Probe</button>
+                    <pre id="probe-result"
+                        style="background: #0f172a; color: #38bdf8; font-size: 11px; padding: 8px; border-radius: 6px; margin-top: 10px; max-height: 180px; overflow-y: auto; display: none;"></pre>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Format 8: Mobile Sticky Anchor Banner (Fixed Bottom Viewport) -->
+    <div class="sticky-bottom-banner" id="slot-8">
+        <div class="sticky-wrapper">
+            <span class="integration-badge badge-sticky" style="margin-bottom: 0;">
+                📱 Format 8: Mobile / Web Sticky Footer (320x50 • plc_demo_320x50)
+            </span>
+            <div class="vistara-ad" data-vistara-placement="plc_demo_320x50" data-vistara-demo="true"
+                style="width: 320px; height: 50px;">
+                <div class="fallback-ad-preview"
+                    style="width: 320px; height: 50px; flex-direction: row; justify-content: space-between; padding: 0 10px;">
+                    <span style="font-size: 12px; font-weight: bold; color: #0f172a;">Apex Spring Sale - 50% Off</span>
+                    <span
+                        style="background: #2563eb; color: white; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 4px;">Shop
+                        Now</span>
+                </div>
+            </div>
+            <button class="sticky-close-btn" title="Dismiss Sticky Banner" onclick="dismissStickyBanner()">✕</button>
+        </div>
+    </div>
+
+    <!-- Format 7: Full-Screen Interstitial Pop-up Overlay -->
+    <div id="interstitial-overlay">
+        <div class="interstitial-card">
+            <div class="interstitial-close-bar">
+                <span id="interstitial-timer-text">Format 7: Interstitial Pop-up • Close in 5s</span>
+                <button class="btn-interstitial-close" id="btn-close-interstitial" onclick="closeInterstitial()">✕ Close
+                    Ad</button>
+            </div>
+            <div style="flex: 1; position: relative;">
+                <iframe id="interstitial-frame"
+                    data-src="http://localhost:8088/serve/v1/ad/frame?placementId=plc_demo_interstitial&width=640&height=440"
+                    width="100%" height="100%" frameborder="0" scrolling="no"
+                    style="border:none;overflow:hidden;width:100%;height:100%;display:none;background:#0f172a;"
+                    onload="onInterstitialLoaded(this)" onerror="onInterstitialError(this)">
+                </iframe>
+                <div id="interstitial-fallback" class="fallback-ad-preview"
+                    style="width: 100%; height: 100%; display: flex; background: #0f172a; color: white;">
+                    <div
+                        style="font-size: 12px; font-weight: bold; color: #7c3aed; text-transform: uppercase; margin-bottom: 8px;">
+                        VIP Member Exclusive Launch</div>
+                    <div style="font-size: 22px; font-weight: bold; margin-bottom: 8px;">Apex 2026 Collection Early
+                        Access</div>
+                    <div style="font-size: 14px; color: #cbd5e1; max-width: 480px; margin-bottom: 20px;">Get ₹1,500
+                        off your first sneaker order when you join the Apex Rewards club today.</div>
+                    <a href="http://localhost:8088/serve/v1/ad?placementId=plc_demo_interstitial" target="_blank"
+                        style="background: #2563eb; color: white; text-decoration: none; font-size: 14px; font-weight: bold; padding: 10px 24px; border-radius: 6px;">Claim
+                        Offer Now →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notification container -->
+    <div id="toast">Code snippet copied to clipboard!</div>
+
+    <!-- Vistara Ads Official Async Loader -->
+    <script async src="http://localhost:8088/tag/vistara.js"></script>
+
+    <!-- Interactive demo test bed scripting -->
+    <script>
+        let reqCount = 0;
+        let impCount = 0;
+        let clkCount = 0;
+        let rotCount = 0;
+
+        // Listen for tag events
+        window.addEventListener('vistara:request', function (e) {
+            reqCount++;
+            document.getElementById('hud-requests').innerText = reqCount;
+        });
+
+        window.addEventListener('vistara:filled', function (e) {
+            document.getElementById('status-dot').className = 'pulse-dot';
+            document.getElementById('status-text').innerText = '🟢 Vistara Engine Online (http://localhost:8088) | Multi-Format Exchange';
+        });
+
+        window.addEventListener('vistara:impression', function (e) {
+            impCount++;
+            document.getElementById('hud-impressions').innerText = impCount;
+            showToast('Impression beacon recorded for ' + (e.detail ? e.detail.placementId : 'ad'));
+        });
+
+        window.addEventListener('vistara:rotate', function (e) {
+            rotCount++;
+            const rotEl = document.getElementById('hud-rotations');
+            if (rotEl) rotEl.innerText = rotCount;
+            const title = (e.detail && e.detail.ad && e.detail.ad.creative && e.detail.ad.creative.title)
+                ? e.detail.ad.creative.title
+                : 'Different Creative';
+            showToast('🔄 Auto-Rotated Creative: ' + title);
+        });
+
+        function changeAutoRotateDuration(sec) {
+            const s = parseInt(sec, 10);
+            if (s > 0) {
+                showToast('⏱️ Auto-Rotation set to ' + s + 's across all ad units!');
+            } else {
+                showToast('⏸️ Auto-Rotation paused (static mode)');
+            }
+            if (window.VistaraAds && window.VistaraAds.setDuration) {
+                window.VistaraAds.setDuration(s);
+            }
+            // Update iframe duration query params
+            const frame2 = document.getElementById('slot2-frame');
+            if (frame2) {
+                try {
+                    const u = new URL(frame2.src, window.location.href);
+                    if (s > 0) {
+                        u.searchParams.set('duration', s);
+                    } else {
+                        u.searchParams.delete('duration');
+                        u.searchParams.delete('refresh');
+                    }
+                    frame2.src = u.toString();
+                } catch (_) {}
+            }
+        }
+
+        window.addEventListener('vistara:error', function (e) {
+            console.log('[Demo] Backend offline or returned error for placement', e.detail);
+        });
+
+        let isEngineOnline = false;
+
+        // Health check ping
+        function checkBackendHealth() {
+            fetch('http://localhost:8088/serve/v1/ad?placementId=plc_demo_300x250&width=300&height=250', {
+                method: 'GET',
+                mode: 'cors'
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.data && data.data.status === 'FILLED') {
+                        isEngineOnline = true;
+                        document.getElementById('status-dot').className = 'pulse-dot';
+                        document.getElementById('status-text').innerText = '🟢 Vistara Engine Online (http://localhost:8088) | Multi-Format Exchange';
+
+                        // Engine confirmed online: attach live URLs to sandboxed iframes
+                        const frame2 = document.getElementById('slot2-frame');
+                        if (frame2 && (!frame2.src || frame2.src === 'about:blank' || frame2.src.indexOf('localhost:8088') === -1)) {
+                            frame2.src = frame2.dataset.src || 'http://localhost:8088/serve/v1/ad/frame?placementId=plc_demo_300x250';
+                        }
+
+                        const frameInt = document.getElementById('interstitial-frame');
+                        if (frameInt && (!frameInt.src || frameInt.src === 'about:blank' || frameInt.src.indexOf('localhost:8088') === -1)) {
+                            frameInt.src = frameInt.dataset.src || 'http://localhost:8088/serve/v1/ad/frame?placementId=plc_demo_interstitial&width=640&height=440';
+                        }
+                    } else {
+                        markOffline('Engine responded but returned status: ' + (data.data ? data.data.status : 'NO_FILL'));
+                    }
+                })
+                .catch(err => {
+                    markOffline('Engine Offline on port 8088 (Showing Demo Test Creatives)');
+                });
+        }
+
+        function markOffline(msg) {
+            isEngineOnline = false;
+            const dot = document.getElementById('status-dot');
+            if (dot) dot.className = 'pulse-dot offline';
+            const txt = document.getElementById('status-text');
+            if (txt) txt.innerText = '🔴 ' + msg;
+
+            // When offline, guarantee fallback previews are visible and iframes stay hidden
+            const frame2 = document.getElementById('slot2-frame');
+            const fb2 = document.getElementById('slot2-fallback');
+            if (frame2) frame2.style.display = 'none';
+            if (fb2) fb2.style.display = 'flex';
+
+            const frameInt = document.getElementById('interstitial-frame');
+            const fbInt = document.getElementById('interstitial-fallback');
+            if (frameInt) frameInt.style.display = 'none';
+            if (fbInt) fbInt.style.display = 'flex';
+        }
+
+        function onIframeLoaded(frame) {
+            if (isEngineOnline && frame.src && frame.src.indexOf('localhost:8088') !== -1) {
+                const fb = document.getElementById('slot2-fallback');
+                if (fb) fb.style.display = 'none';
+                frame.style.display = 'block';
+            } else {
+                const fb = document.getElementById('slot2-fallback');
+                if (fb) fb.style.display = 'flex';
+                frame.style.display = 'none';
+            }
+        }
+
+        function onIframeError(frame) {
+            frame.style.display = 'none';
+            const fb = document.getElementById('slot2-fallback');
+            if (fb) fb.style.display = 'flex';
+        }
+
+        function onInterstitialLoaded(frame) {
+            if (isEngineOnline && frame.src && frame.src.indexOf('localhost:8088') !== -1) {
+                const fb = document.getElementById('interstitial-fallback');
+                if (fb) fb.style.display = 'none';
+                frame.style.display = 'block';
+            } else {
+                const fb = document.getElementById('interstitial-fallback');
+                if (fb) fb.style.display = 'flex';
+                frame.style.display = 'none';
+            }
+        }
+
+        function onInterstitialError(frame) {
+            frame.style.display = 'none';
+            const fb = document.getElementById('interstitial-fallback');
+            if (fb) fb.style.display = 'flex';
+        }
+
+        function forceRefreshAllAds() {
+            showToast('Reloading all 8 ad units across formats...');
+            // Reload iframes
+            const frame2 = document.getElementById('slot2-frame');
+            if (frame2) {
+                frame2.src = 'http://localhost:8088/serve/v1/ad/frame?placementId=plc_demo_300x250&_t=' + Date.now();
+            }
+            const frameInt = document.getElementById('interstitial-frame');
+            if (frameInt) {
+                frameInt.src = 'http://localhost:8088/serve/v1/ad/frame?placementId=plc_demo_interstitial&width=640&height=440&_t=' + Date.now();
+            }
+            // Refresh JS tags
+            if (window.VistaraAds && window.VistaraAds.refresh) {
+                window.VistaraAds.refresh(true);
+            }
+            checkBackendHealth();
+        }
+
+        function simulateTestClick() {
+            clkCount++;
+            document.getElementById('hud-clicks').innerText = clkCount;
+            showToast('Simulated Click Registered! Click beacon tracked.');
+            fetch('http://localhost:8088/serve/v1/ad?placementId=plc_demo_728x90', { mode: 'cors' })
+                .then(r => r.json())
+                .then(d => {
+                    if (d.data && d.data.clickUrl) {
+                        const img = new Image();
+                        img.src = d.data.clickUrl;
+                    }
+                }).catch(() => { });
+        }
+
+        function triggerInterstitial() {
+            const overlay = document.getElementById('interstitial-overlay');
+            overlay.classList.add('active');
+            reqCount++;
+            document.getElementById('hud-requests').innerText = reqCount;
+            showToast('Interstitial Pop-up Overlay Triggered!');
+
+            // Countdown timer
+            let seconds = 5;
+            const timerText = document.getElementById('interstitial-timer-text');
+            const interval = setInterval(() => {
+                seconds--;
+                if (seconds > 0) {
+                    timerText.innerText = `Format 7: Interstitial Pop-up • Close in ${seconds}s`;
+                } else {
+                    timerText.innerText = 'Format 7: Interstitial Pop-up • Ready to Close';
+                    clearInterval(interval);
+                }
+            }, 1000);
+        }
+
+        function closeInterstitial() {
+            const overlay = document.getElementById('interstitial-overlay');
+            overlay.classList.remove('active');
+            showToast('Interstitial closed');
+        }
+
+        function dismissStickyBanner() {
+            const sticky = document.getElementById('slot-8');
+            if (sticky) sticky.style.display = 'none';
+            document.body.style.paddingBottom = '0px';
+            showToast('Sticky bottom anchor dismissed');
+        }
+
+        function copySnippetText(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const oldText = btn.innerText;
+                btn.innerText = 'Copied! ✓';
+                btn.classList.add('copied');
+                showToast('Publisher API Token copied to clipboard!');
+                setTimeout(() => {
+                    btn.innerText = oldText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(() => {
+                showToast('Failed to copy. Token: ' + text);
+            });
+        }
+
+        function copySnippet(id, btn) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const oldText = btn.innerText;
+                btn.innerText = 'Copied! ✓';
+                btn.classList.add('copied');
+                showToast('Code snippet copied to clipboard!');
+                setTimeout(() => {
+                    btn.innerText = oldText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function runApiProbe() {
+            const plc = document.getElementById('probe-placement').value;
+            const resBox = document.getElementById('probe-result');
+            resBox.style.display = 'block';
+            resBox.innerText = 'Sending request to http://localhost:8088/serve/v1/ad...';
+
+            fetch(`http://localhost:8088/serve/v1/ad?placementId=${encodeURIComponent(plc)}&width=300&height=250`, {
+                mode: 'cors'
+            })
+                .then(res => res.json())
+                .then(data => {
+                    resBox.innerText = JSON.stringify(data, null, 2);
+                    showToast('Received 200 OK for ' + plc + '!');
+                })
+                .catch(err => {
+                    resBox.innerText = 'Error connecting to ad server:\n' + err.message + '\n\nMake sure backend is running on http://localhost:8088';
+                });
+        }
+
+        function testFireConversion(campaignId, action) {
+            const status = document.getElementById('conv-status');
+            status.innerText = `Firing conversion iframe for ${campaignId} (${action})...`;
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.style.width = '1px';
+            iframe.style.height = '1px';
+            iframe.src = `http://localhost:8088/t/conv?campaignId=${encodeURIComponent(campaignId)}&action=${encodeURIComponent(action)}&t=${Date.now()}`;
+            iframe.onload = () => {
+                status.innerText = `✓ Conversion iframe loaded & recorded for ${campaignId} (${action})!`;
+                status.style.color = '#10b981';
+                showToast(`Conversion verified via iframe for campaign ${campaignId}!`);
+                setTimeout(() => { iframe.remove(); }, 1000);
+            };
+            iframe.onerror = () => {
+                status.innerText = `Error firing conversion iframe. Ensure backend is running.`;
+                status.style.color = '#ef4444';
+            };
+            document.body.appendChild(iframe);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = 'show';
+            setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 2500);
+        }
+
+        // Initialize health check
+        setTimeout(checkBackendHealth, 500);
+    </script>
+</body>
+
+</html>
