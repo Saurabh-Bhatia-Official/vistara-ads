@@ -1,0 +1,42 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+**/application-local.yml
+
+# Java / Maven
+**/target/
+*.jar
+*.war
+*.ear
+*.class
+hs_err_pid*
+
+# Flutter / Dart
+**/.dart_tool/
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+**/build/
+**/coverage/
+
+# IDEs & OS
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local uploads & scratch
+scratch/
+uploads/advertiser_posters/*
+!uploads/advertiser_posters/.gitkeep
+backend/uploads/advertiser_posters/*
+!backend/uploads/advertiser_posters/.gitkeep
+
+# Vercel local state & SDK cache
+.vercel/
+**/.flutter-sdk/
