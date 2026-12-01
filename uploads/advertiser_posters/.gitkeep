@@ -1,0 +1,2 @@
+# Advertiser posters upload directory (local storage mode)
+# In production, this can be transitioned to S3/GCS/Azure Blob via PosterStorageService.
